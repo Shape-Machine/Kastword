@@ -62,12 +62,12 @@ int main(int argc, char **argv) {
   tray.setTitle(i18n("Kastword"));
   tray.setToolTip(QStringLiteral("audio-input-microphone"), i18n("Kastword"), controller.status());
 
-  QMenu trayMenu;
-  QAction openAction(i18n("Open Kastword"), &trayMenu);
-  QAction dictateAction(i18n("Start Dictation"), &trayMenu);
-  trayMenu.addAction(&openAction);
-  trayMenu.addAction(&dictateAction);
-  tray.setContextMenu(&trayMenu);
+  // KStatusNotifierItem takes ownership of its context menu and deletes it on destruction, so the
+  // menu must live on the heap rather than on the stack.
+  auto *trayMenu = new QMenu;
+  QAction &openAction = *trayMenu->addAction(i18n("Open Kastword"));
+  QAction &dictateAction = *trayMenu->addAction(i18n("Start Dictation"));
+  tray.setContextMenu(trayMenu);
 
   const WindowActivation windowActivation = {
       [window] { return window->isVisible(); },
