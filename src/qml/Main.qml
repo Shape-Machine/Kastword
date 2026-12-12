@@ -913,6 +913,14 @@ Kirigami.ApplicationWindow {
                     onToggled: appController.pasteShiftInsert = checked
                 }
 
+                Controls.CheckBox {
+                    objectName: "progressNotificationsCheckBox"
+                    Kirigami.FormData.label: i18n("Notifications:")
+                    text: i18n("Show dictation progress")
+                    checked: appController.progressNotifications
+                    onToggled: appController.progressNotifications = checked
+                }
+
                 KQuickControls.KeySequenceItem {
                     id: shortcutEditor
                     objectName: "shortcutEditor"

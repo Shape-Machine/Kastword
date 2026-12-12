@@ -1029,6 +1029,14 @@ msgstr "xxOutput:xx"
 msgid "Paste automatically"
 msgstr "xxPaste automaticallyxx"
 
+#: src/qml/Main.qml:918
+msgid "Notifications:"
+msgstr "xxNotifications:xx"
+
+#: src/qml/Main.qml:919
+msgid "Show dictation progress"
+msgstr "xxShow dictation progressxx"
+
 #: src/qml/Main.qml:799
 msgid "Paste shortcuts:"
 msgstr "xxPaste shortcuts:xx"

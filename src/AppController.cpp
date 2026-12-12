@@ -84,6 +84,7 @@ void AppController::initialize() {
     writableGroup.sync();
   }
   m_autoPaste = group.readEntry("AutoPaste", false);
+  m_progressNotifications = group.readEntry("ProgressNotifications", true);
   const int supportedPasteShortcuts =
       TextOutput::CtrlV | TextOutput::CtrlShiftV | TextOutput::ShiftInsert;
   int configuredPasteShortcuts = group.readEntry("PasteShortcuts", int(TextOutput::ShiftInsert));
@@ -383,6 +384,16 @@ void AppController::setAutoPaste(bool value) {
   emit autoPasteChanged();
 }
 
+void AppController::setProgressNotifications(bool value) {
+  if (m_progressNotifications == value)
+    return;
+  m_progressNotifications = value;
+  if (!value && m_desktopIntegration)
+    m_desktopServices->closeStatusNotification();
+  saveSettings();
+  emit progressNotificationsChanged();
+}
+
 void AppController::setPasteCtrlV(bool value) { setPasteShortcut(TextOutput::CtrlV, value); }
 
 void AppController::setPasteCtrlShiftV(bool value) {
@@ -607,6 +618,8 @@ void AppController::showStatusNotification(const QString &title, const QString &
   if (!m_desktopIntegration)
     return;
   m_desktopServices->closeStatusNotification();
+  if (!m_progressNotifications)
+    return;
   m_desktopServices->showNotification(DesktopIntegration::NotificationKind::Information, title,
                                       text, iconName, persistent);
 }
@@ -621,6 +634,7 @@ void AppController::saveSettings() {
   group.writeEntry("ModelPath", m_modelPath);
   group.writeEntry("Language", m_language);
   group.writeEntry("AutoPaste", m_autoPaste);
+  group.writeEntry("ProgressNotifications", m_progressNotifications);
   group.writeEntry("PasteShortcuts", m_pasteShortcuts.toInt());
   group.writeEntry("RecordingLimitMinutes", m_recordingLimitMinutes);
   group.writeEntry("AudioInputId", m_audio->selectedDeviceId());
