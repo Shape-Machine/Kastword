@@ -209,6 +209,8 @@ class FakeAppController final : public QObject {
   Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
   Q_PROPERTY(QVariantList availableLanguages READ availableLanguages CONSTANT)
   Q_PROPERTY(bool autoPaste READ autoPaste WRITE setAutoPaste NOTIFY autoPasteChanged)
+  Q_PROPERTY(bool progressNotifications READ progressNotifications WRITE setProgressNotifications
+                 NOTIFY progressNotificationsChanged)
   Q_PROPERTY(bool pasteCtrlV READ pasteCtrlV WRITE setPasteCtrlV NOTIFY pasteShortcutsChanged)
   Q_PROPERTY(bool pasteCtrlShiftV READ pasteCtrlShiftV WRITE setPasteCtrlShiftV NOTIFY
                  pasteShortcutsChanged)
@@ -253,6 +255,7 @@ public:
                         {QStringLiteral("name"), i18n("English")}}};
   }
   bool autoPaste() const { return m_autoPaste; }
+  bool progressNotifications() const { return m_progressNotifications; }
   bool pasteCtrlV() const { return m_pasteCtrlV; }
   bool pasteCtrlShiftV() const { return m_pasteCtrlShiftV; }
   bool pasteShiftInsert() const { return m_pasteShiftInsert; }
@@ -315,6 +318,12 @@ public:
       return;
     m_autoPaste = value;
     emit autoPasteChanged();
+  }
+  void setProgressNotifications(bool value) {
+    if (m_progressNotifications == value)
+      return;
+    m_progressNotifications = value;
+    emit progressNotificationsChanged();
   }
   void setPasteCtrlV(bool value) { setPasteShortcut(m_pasteCtrlV, value); }
   void setPasteCtrlShiftV(bool value) { setPasteShortcut(m_pasteCtrlShiftV, value); }
@@ -435,6 +444,7 @@ signals:
   void modelPathChanged();
   void languageChanged();
   void autoPasteChanged();
+  void progressNotificationsChanged();
   void pasteShortcutsChanged();
   void recordingLimitMinutesChanged();
   void levelChanged();
@@ -464,6 +474,7 @@ private:
   }
 
   bool m_autoPaste = false;
+  bool m_progressNotifications = true;
   bool m_pasteCtrlV = false;
   bool m_pasteCtrlShiftV = false;
   bool m_pasteShiftInsert = true;

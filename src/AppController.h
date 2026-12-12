@@ -38,6 +38,8 @@ class AppController final : public QObject {
   Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
   Q_PROPERTY(QVariantList availableLanguages READ availableLanguages NOTIFY modelReadyChanged)
   Q_PROPERTY(bool autoPaste READ autoPaste WRITE setAutoPaste NOTIFY autoPasteChanged)
+  Q_PROPERTY(bool progressNotifications READ progressNotifications WRITE setProgressNotifications
+                 NOTIFY progressNotificationsChanged)
   Q_PROPERTY(bool pasteCtrlV READ pasteCtrlV WRITE setPasteCtrlV NOTIFY pasteShortcutsChanged)
   Q_PROPERTY(bool pasteCtrlShiftV READ pasteCtrlShiftV WRITE setPasteCtrlShiftV NOTIFY
                  pasteShortcutsChanged)
@@ -90,6 +92,7 @@ public:
   QString language() const { return m_language; }
   QVariantList availableLanguages() const;
   bool autoPaste() const { return m_autoPaste; }
+  bool progressNotifications() const { return m_progressNotifications; }
   bool pasteCtrlV() const { return m_pasteShortcuts.testFlag(TextOutput::CtrlV); }
   bool pasteCtrlShiftV() const { return m_pasteShortcuts.testFlag(TextOutput::CtrlShiftV); }
   bool pasteShiftInsert() const { return m_pasteShortcuts.testFlag(TextOutput::ShiftInsert); }
@@ -110,6 +113,7 @@ public:
   void setModelPath(const QString &value);
   void setLanguage(const QString &value);
   void setAutoPaste(bool value);
+  void setProgressNotifications(bool value);
   void setPasteCtrlV(bool value);
   void setPasteCtrlShiftV(bool value);
   void setPasteShiftInsert(bool value);
@@ -143,6 +147,7 @@ signals:
   void audioInputSetupRequested();
   void languageChanged();
   void autoPasteChanged();
+  void progressNotificationsChanged();
   void pasteShortcutsChanged();
   void recordingLimitMinutesChanged();
   void levelChanged();
@@ -182,6 +187,7 @@ private:
   QString m_modelPath;
   QString m_language = QStringLiteral("en");
   bool m_autoPaste = false;
+  bool m_progressNotifications = true;
   TextOutput::PasteShortcuts m_pasteShortcuts = TextOutput::ShiftInsert;
   int m_recordingLimitMinutes = 5;
   qreal m_level = 0.0;

@@ -121,7 +121,7 @@ int main(int argc, char **argv) {
     window->requestActivate();
   }
 
-  if (controller.dictationActionEnabled()) {
+  if (controller.dictationActionEnabled() && controller.progressNotifications()) {
     const QString readyText =
         controller.shortcut().isEmpty()
             ? i18n("Running in the system tray. Open Kastword or use the tray menu to dictate.")

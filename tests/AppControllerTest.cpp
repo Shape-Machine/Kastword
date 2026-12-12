@@ -277,6 +277,7 @@ private slots:
   void reportsModelVerificationAndReadiness();
   void retriesRejectedShortcutMigration();
   void configuresDesktopIntegrationAndReportsFailures();
+  void suppressesProgressNotificationsWhenDisabled();
   void reportsAutomaticPasteFailuresToDesktop_data();
   void reportsAutomaticPasteFailuresToDesktop();
   void presentsTrayStates_data();
@@ -1302,6 +1303,42 @@ void AppControllerTest::configuresDesktopIntegrationAndReportsFailures() {
   controller.openModelStorage();
   QCOMPARE(controller.status(), QStringLiteral("The model storage folder could not be opened."));
   QCOMPARE(desktopPtr->notifications.constLast().text, controller.status());
+}
+
+void AppControllerTest::suppressesProgressNotificationsWhenDisabled() {
+  auto audio = std::make_unique<FakeAudioCapture>();
+  auto *audioPtr = audio.get();
+  auto output = std::make_unique<FakeTextOutput>();
+  auto desktop = std::make_unique<FakeDesktopIntegration>();
+  auto *desktopPtr = desktop.get();
+  desktop->currentShortcuts = {QKeySequence(QStringLiteral("Meta+Z"))};
+  AppController controller(
+      std::move(audio), std::move(output),
+      [](const QByteArray &, const QString &, const QString &) {
+        return qMakePair(QStringLiteral("hello world"), QString());
+      },
+      true, false, nullptr, {}, std::move(desktop));
+  QVERIFY(controller.progressNotifications());
+  QSignalSpy changed(&controller, &AppController::progressNotificationsChanged);
+
+  controller.setProgressNotifications(false);
+  controller.setProgressNotifications(false);
+  QCOMPARE(changed.count(), 1);
+  KConfig config(QStringLiteral("kastwordrc"));
+  const KConfigGroup group(&config, QStringLiteral("General"));
+  QVERIFY(!group.readEntry("ProgressNotifications", true));
+
+  controller.toggle();
+  QCOMPARE(controller.state(), AppController::State::Recording);
+  controller.toggle();
+  QTRY_COMPARE(controller.state(), AppController::State::Success);
+  QVERIFY(desktopPtr->notifications.isEmpty());
+
+  QTRY_COMPARE_WITH_TIMEOUT(controller.state(), AppController::State::Idle, 2000);
+  controller.toggle();
+  audioPtr->fail(QStringLiteral("Deterministic backend failure."));
+  QCOMPARE(desktopPtr->notifications.size(), 1);
+  QCOMPARE(desktopPtr->notifications.constLast().kind, DesktopIntegration::NotificationKind::Error);
 }
 
 void AppControllerTest::reportsAutomaticPasteFailuresToDesktop_data() {
